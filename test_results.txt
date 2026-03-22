@@ -1,0 +1,60 @@
+============================= test session starts =============================
+collecting ... collected 20 items
+
+tests/test_geohash.py::TestEncode::test_san_francisco PASSED             [  5%]
+tests/test_geohash.py::TestEncode::test_london FAILED                    [ 10%]
+tests/test_geohash.py::TestEncode::test_precision_6 PASSED               [ 15%]
+tests/test_geohash.py::TestEncode::test_precision_1 PASSED               [ 20%]
+tests/test_geohash.py::TestEncode::test_equator_prime_meridian PASSED    [ 25%]
+tests/test_geohash.py::TestEncode::test_negative_coords PASSED           [ 30%]
+tests/test_geohash.py::TestDecode::test_roundtrip[37.7749--122.4194-7] PASSED [ 35%]
+tests/test_geohash.py::TestDecode::test_roundtrip[51.5074--0.1278-7] PASSED [ 40%]
+tests/test_geohash.py::TestDecode::test_roundtrip[0.0-0.0-6] PASSED      [ 45%]
+tests/test_geohash.py::TestDecode::test_roundtrip[-33.8688-151.2093-7] PASSED [ 50%]
+tests/test_geohash.py::TestDecode::test_roundtrip[35.6762-139.6503-7] PASSED [ 55%]
+tests/test_geohash.py::TestValidation::test_lat_out_of_range PASSED      [ 60%]
+tests/test_geohash.py::TestValidation::test_lon_out_of_range PASSED      [ 65%]
+tests/test_geohash.py::TestValidation::test_precision_zero PASSED        [ 70%]
+tests/test_geohash.py::TestNeighbors::test_returns_eight_neighbors PASSED [ 75%]
+tests/test_geohash.py::TestNeighbors::test_neighbors_are_distinct FAILED [ 80%]
+tests/test_geohash.py::TestPydanticModels::test_order_request_valid PASSED [ 85%]
+tests/test_geohash.py::TestPydanticModels::test_order_request_invalid_lat PASSED [ 90%]
+tests/test_geohash.py::TestPydanticModels::test_rider_location_valid PASSED [ 95%]
+tests/test_geohash.py::TestPydanticModels::test_rider_location_invalid_heading PASSED [100%]
+
+================================== FAILURES ===================================
+___________________________ TestEncode.test_london ____________________________
+
+self = <tests.test_geohash.TestEncode object at 0x00000243138A0E10>
+
+    def test_london(self) -> None:
+        """Known geohash for London (51.5074, -0.1278)."""
+        result = encode(51.5074, -0.1278, precision=7)
+        assert len(result) == 7
+        # London should start with 'gcpuv'
+>       assert result.startswith("gcpuv"), f"Expected prefix 'gcpuv', got {result!r}"
+E       AssertionError: Expected prefix 'gcpuv', got 'gcpvj0d'
+E       assert False
+E        +  where False = <built-in method startswith of str object at 0x00000243138C2700>('gcpuv')
+E        +    where <built-in method startswith of str object at 0x00000243138C2700> = 'gcpvj0d'.startswith
+
+tests\test_geohash.py:25: AssertionError
+__________________ TestNeighbors.test_neighbors_are_distinct __________________
+
+self = <tests.test_geohash.TestNeighbors object at 0x00000243138A16D0>
+
+    def test_neighbors_are_distinct(self) -> None:
+        ghash = encode(37.7749, -122.4194, precision=6)
+        nbrs = neighbors(ghash)
+>       assert len(set(nbrs)) == 8  # all unique
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert 4 == 8
+E        +  where 4 = len({'9q8yyk', '9q8yym', '9q8yys', '9q8yyt'})
+E        +    where {'9q8yyk', '9q8yym', '9q8yys', '9q8yyt'} = set(['9q8yym', '9q8yyt', '9q8yys', '9q8yys', '9q8yyk', '9q8yyk', ...])
+
+tests\test_geohash.py:105: AssertionError
+=========================== short test summary info ===========================
+FAILED tests/test_geohash.py::TestEncode::test_london - AssertionError: Expec...
+FAILED tests/test_geohash.py::TestNeighbors::test_neighbors_are_distinct - As...
+======================== 2 failed, 18 passed in 0.12s =========================
+

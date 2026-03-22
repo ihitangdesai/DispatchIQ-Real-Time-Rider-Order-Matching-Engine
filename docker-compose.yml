@@ -1,0 +1,97 @@
+# DispatchIQ — Local Development Stack
+#
+# Services:
+#   postgres  — PostgreSQL 16 + PostGIS 3.4 (dispatch persistence)
+#   redis     — Redis 7 (zone queues, rider indexes, telemetry)
+#   api       — FastAPI backend  (http://localhost:8000)
+#   dashboard — Vite dev server  (http://localhost:5173)
+#
+# Usage:
+#   docker compose up -d postgres redis   # infrastructure only
+#   docker compose up                     # full stack
+#   docker compose down -v                # teardown + wipe volumes
+
+services:
+
+  # ── PostgreSQL + PostGIS ─────────────────────────────────────────────────
+  postgres:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: dispatchiq-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: dispatch
+      POSTGRES_PASSWORD: dispatch
+      POSTGRES_DB: dispatchiq
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dispatch -d dispatchiq"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ── Redis ────────────────────────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: dispatchiq-redis
+    restart: unless-stopped
+    command: redis-server --maxmemory 256mb --maxmemory-policy allkeys-lru
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ── FastAPI backend ──────────────────────────────────────────────────────
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: dispatchiq-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DISPATCH_DATABASE_URL: postgresql://dispatch:dispatch@postgres:5432/dispatchiq
+      DISPATCH_REDIS_URL: redis://redis:6379/0
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/health')\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  # ── React dashboard (dev) ────────────────────────────────────────────────
+  dashboard:
+    image: node:22-alpine
+    container_name: dispatchiq-dashboard
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host 0.0.0.0"
+    volumes:
+      - ./dashboard:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_WS_URL: ws://localhost:8000/ws/telemetry
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:

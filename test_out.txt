@@ -1,0 +1,54 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.0.2, pluggy-1.6.0 -- C:\Users\ihita\AppData\Local\Programs\Python\Python313\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\ihita\Downloads\deliveroo backup\1
+configfile: pyproject.toml
+plugins: anyio-4.9.0, asyncio-1.3.0
+asyncio: mode=Mode.AUTO, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 20 items
+
+tests/test_batching.py::TestHaversine::test_zero_distance PASSED         [  5%]
+tests/test_batching.py::TestHaversine::test_known_distance FAILED        [ 10%]
+tests/test_batching.py::TestHaversine::test_antipodal PASSED             [ 15%]
+tests/test_batching.py::TestBuildBatches::test_empty_input PASSED        [ 20%]
+tests/test_batching.py::TestBuildBatches::test_single_order PASSED       [ 25%]
+tests/test_batching.py::TestBuildBatches::test_all_within_threshold PASSED [ 30%]
+tests/test_batching.py::TestBuildBatches::test_distant_orders_split PASSED [ 35%]
+tests/test_batching.py::TestBuildBatches::test_max_size_respected PASSED [ 40%]
+tests/test_batching.py::TestBuildBatches::test_centroid_calculation PASSED [ 45%]
+tests/test_batching.py::TestBuildBatches::test_all_orders_assigned PASSED [ 50%]
+tests/test_matcher.py::TestBuildCostMatrix::test_shape PASSED            [ 55%]
+tests/test_matcher.py::TestBuildCostMatrix::test_diagonal_zero PASSED    [ 60%]
+tests/test_matcher.py::TestBuildCostMatrix::test_symmetric PASSED        [ 65%]
+tests/test_matcher.py::TestSolveAssignment::test_square_matrix PASSED    [ 70%]
+tests/test_matcher.py::TestSolveAssignment::test_more_batches_than_riders PASSED [ 75%]
+tests/test_matcher.py::TestSolveAssignment::test_more_riders_than_batches PASSED [ 80%]
+tests/test_matcher.py::TestSolveAssignment::test_optimal_total_cost PASSED [ 85%]
+tests/test_matcher.py::TestMatchBatchesToRiders::test_empty_inputs PASSED [ 90%]
+tests/test_matcher.py::TestMatchBatchesToRiders::test_one_to_one FAILED  [ 95%]
+tests/test_matcher.py::TestMatchBatchesToRiders::test_optimal_pairing FAILED [100%]
+
+================================== FAILURES ===================================
+______________________ TestHaversine.test_known_distance ______________________
+tests\test_batching.py:50: in test_known_distance
+    assert 2_800 < dist < 3_600, f"Expected ~3.2 km, got {dist:.0f} m"
+E   AssertionError: Expected ~3.2 km, got 3832 m
+E   assert 3831.8233128777333 < 3600
+__________________ TestMatchBatchesToRiders.test_one_to_one ___________________
+tests\test_matcher.py:171: in test_one_to_one
+    assert result[0]["rider"]["id"] == str(rider.id)
+E   AssertionError: assert UUID('d850602b-16be-4300-9ae5-e5fc2d9a0c3f') == 'd850602b-16be-4300-9ae5-e5fc2d9a0c3f'
+E    +  where 'd850602b-16be-4300-9ae5-e5fc2d9a0c3f' = str(UUID('d850602b-16be-4300-9ae5-e5fc2d9a0c3f'))
+E    +    where UUID('d850602b-16be-4300-9ae5-e5fc2d9a0c3f') = RiderInZone(id=UUID('d850602b-16be-4300-9ae5-e5fc2d9a0c3f'), latitude=51.5, longitude=-0.1, geohash='test').id
+________________ TestMatchBatchesToRiders.test_optimal_pairing ________________
+tests\test_matcher.py:192: in test_optimal_pairing
+    assert assignment_map[str(b1.batch_id)] == str(r1.id)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: '009c25ce-7773-4233-9291-1cc4169deec3'
+=========================== short test summary info ===========================
+FAILED tests/test_batching.py::TestHaversine::test_known_distance - Assertion...
+FAILED tests/test_matcher.py::TestMatchBatchesToRiders::test_one_to_one - Ass...
+FAILED tests/test_matcher.py::TestMatchBatchesToRiders::test_optimal_pairing
+======================== 3 failed, 17 passed in 0.97s =========================
+
+---STDERR---
